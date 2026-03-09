@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AsistApp — Sistema de Asistencia Docente</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root {
+    --ink: #1a1a2e;
+    --slate: #2d3561;
+    --teal: #0f9b8e;
+    --teal-light: #1bc5b4;
+    --gold: #f5a623;
+    --cream: #faf8f3;
+    --paper: #f0ede4;
+    --rose: #e85d75;
+    --mist: #e8f4f2;
+    --border: #d4cfc4;
+    --success: #27ae60;
+    --radius: 16px;
+    --shadow: 0 8px 32px rgba(26,26,46,0.12);
+    --shadow-sm: 0 2px 8px rgba(26,26,46,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: var(--ink);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.3);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    color: white;
+    font-size: 1.5rem;
+    letter-spacing: -0.5px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo span { color: var(--teal-light); }
+  .logo-badge {
+    background: var(--gold);
+    color: var(--ink);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 500;
+    letter-spacing: 1px;
+  }
+
+  nav { display: flex; gap: 4px; }
+  .nav-btn {
+    background: transparent;
+    color: rgba(255,255,255,0.6);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.08); color: white; }
+  .nav-btn.active { background: var(--teal); color: white; }
+
+  /* ─── VIEWS ─── */
+  .view { display: none; padding: 2rem; max-width: 1200px; margin: 0 auto; }
+  .view.active { display: block; }
+
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--ink);
+    margin-bottom: 0.3rem;
+  }
+  .page-sub {
+    color: #6b7280;
+    font-size: 0.92rem;
+    margin-bottom: 2rem;
+    font-weight: 600;
+  }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+  }
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.15rem;
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 8px;
+    color: var(--slate);
+  }
+  .card-title .icon { font-size: 1.3rem; }
+
+  /* ─── GRID ─── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+
+  /* ─── INPUTS ─── */
+  .field { margin-bottom: 1rem; }
+  label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #6b7280;
+    margin-bottom: 6px;
+  }
+  input[type="text"], select, textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: var(--cream);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  input[type="text"]:focus, select:focus {
+    border-color: var(--teal);
+    background: white;
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: var(--teal); color: white; }
+  .btn-primary:hover { background: var(--teal-light); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15,155,142,0.35); }
+  .btn-secondary { background: var(--paper); color: var(--ink); border: 2px solid var(--border); }
+  .btn-secondary:hover { background: white; }
+  .btn-danger { background: var(--rose); color: white; }
+  .btn-danger:hover { background: #d44060; }
+  .btn-gold { background: var(--gold); color: var(--ink); }
+  .btn-gold:hover { background: #e09510; }
+  .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+  .btn-full { width: 100%; justify-content: center; }
+
+  /* ─── ALUMNO LIST ─── */
+  .student-list { display: flex; flex-direction: column; gap: 6px; max-height: 380px; overflow-y: auto; padding-right: 4px; }
+  .student-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--cream);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    transition: all 0.15s;
+  }
+  .student-item:hover { background: var(--mist); border-color: var(--teal); }
+  .student-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    color: #9ca3af;
+    min-width: 28px;
+  }
+  .student-name { font-weight: 700; flex: 1; padding: 0 10px; }
+  .student-actions { display: flex; gap: 6px; }
+
+  /* ─── QR GRID ─── */
+  .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; }
+  .qr-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.2rem;
+    text-align: center;
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .qr-card:hover { border-color: var(--teal); box-shadow: var(--shadow); transform: translateY(-2px); }
+  .qr-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--teal), var(--teal-light));
+  }
+  .qr-name {
+    font-weight: 800;
+    font-size: 0.82rem;
+    color: var(--ink);
+    margin-top: 10px;
+    line-height: 1.3;
+  }
+  .qr-id {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: #9ca3af;
+    margin-top: 4px;
+  }
+  .qr-container { margin: 0 auto; width: fit-content; }
+  .qr-container canvas, .qr-container img { border-radius: 6px; }
+
+  /* ─── SCANNER ─── */
+  .scanner-wrapper {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start;
+  }
+  #reader {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 3px solid var(--teal);
+    box-shadow: 0 0 0 6px rgba(15,155,142,0.12);
+  }
+  #reader video { width: 100% !important; }
+
+  .scan-status {
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+    margin-bottom: 1rem;
+    font-weight: 700;
+    font-size: 1rem;
+    transition: all 0.3s;
+  }
+  .scan-status.idle { background: var(--paper); color: #6b7280; }
+  .scan-status.success { background: #d4edda; color: #155724; animation: pulse 0.5s ease; }
+  .scan-status.error { background: #f8d7da; color: #721c24; animation: shake 0.4s ease; }
+
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.03)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+  .scan-log { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; }
+  .log-entry {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+  .log-entry.ok { background: #d4edda; }
+  .log-entry.dup { background: #fff3cd; }
+  .log-time { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: #6b7280; min-width: 52px; }
+  .log-icon { font-size: 1rem; }
+
+  /* ─── ATTENDANCE TABLE ─── */
+  .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  thead tr { background: var(--slate); color: white; }
+  th { padding: 10px 14px; text-align: left; font-weight: 700; font-size: 0.78rem; letter-spacing: 0.5px; white-space: nowrap; }
+  th.date-col { text-align: center; min-width: 70px; }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--paper); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--mist); }
+  td.name-cell { font-weight: 700; white-space: nowrap; }
+  td.num-cell { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: #9ca3af; }
+  td.att-cell { text-align: center; }
+
+  .badge-p {
+    display: inline-block;
+    background: var(--success);
+    color: white;
+    width: 26px; height: 26px;
+    line-height: 26px;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+  .badge-empty {
+    display: inline-block;
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    border: 2px dashed #d1d5db;
+  }
+
+  .stat-chips { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .chip-teal { background: var(--mist); color: var(--teal); }
+  .chip-gold { background: #fef3cd; color: #856404; }
+  .chip-rose { background: #fde8ec; color: var(--rose); }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(26,26,46,0.7); backdrop-filter: blur(4px);
+    z-index: 200; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white; border-radius: 20px; padding: 2rem;
+    max-width: 420px; width: 90%;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.3);
+    animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes popIn { from{transform:scale(0.85);opacity:0} to{transform:scale(1);opacity:1} }
+  .modal h3 { font-family: 'DM Serif Display', serif; font-size: 1.4rem; margin-bottom: 0.4rem; }
+  .modal-qr { display: flex; justify-content: center; margin: 1.2rem 0; }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed; bottom: 2rem; right: 2rem;
+    background: var(--ink); color: white;
+    padding: 12px 20px; border-radius: 12px;
+    font-weight: 700; font-size: 0.9rem;
+    box-shadow: var(--shadow);
+    z-index: 300;
+    display: none;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+
+  /* ─── EMPTY STATE ─── */
+  .empty-state {
+    text-align: center; padding: 3rem 2rem;
+    color: #9ca3af;
+  }
+  .empty-state .empty-icon { font-size: 3.5rem; margin-bottom: 1rem; }
+  .empty-state p { font-weight: 600; }
+
+  /* ─── DATE PICKER ─── */
+  .date-selector { display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem; }
+  input[type="date"] {
+    padding: 8px 12px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    background: var(--cream);
+  }
+  input[type="date"]:focus { border-color: var(--teal); }
+
+  /* ─── PRINT ─── */
+  .print-area { display: none; }
+  @media print {
+    body > *:not(.print-area) { display: none !important; }
+    .print-area { display: block; }
+    .print-qr-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; padding: 1rem; }
+    .print-qr-item { text-align: center; border: 1px solid #ccc; border-radius: 8px; padding: 12px; break-inside: avoid; }
+    .print-qr-item p { font-family: Arial, sans-serif; font-size: 12px; margin-top: 6px; font-weight: bold; }
+  }
+
+  .section-divider {
+    display: flex; align-items: center; gap: 12px;
+    margin: 1.5rem 0;
+    color: #9ca3af; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+  .section-divider::before, .section-divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  .scanner-controls { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--paper); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+  /* ─── CONFIRM MODAL ─── */
+  .confirm-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(26,26,46,0.65); backdrop-filter: blur(4px);
+    z-index: 500; align-items: center; justify-content: center;
+  }
+  .confirm-overlay.open { display: flex; }
+  .confirm-box {
+    background: white; border-radius: 18px; padding: 2rem;
+    max-width: 360px; width: 90%;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.3);
+    animation: popIn 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    text-align: center;
+  }
+  .confirm-icon { font-size: 2.8rem; margin-bottom: 0.8rem; }
+  .confirm-msg {
+    font-size: 1rem; font-weight: 700; color: var(--ink);
+    margin-bottom: 0.4rem; line-height: 1.4;
+  }
+  .confirm-sub { font-size: 0.83rem; color: #6b7280; margin-bottom: 1.5rem; }
+  .confirm-btns { display: flex; gap: 10px; justify-content: center; }
+
+  @media (max-width: 768px) {
+    .grid-2, .scanner-wrapper { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+    header { padding: 0 1rem; }
+    .view { padding: 1rem; }
+    nav .nav-btn { padding: 6px 10px; font-size: 0.75rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    📋 <span>Asist</span>App
+    <span class="logo-badge">DOCENTE</span>
+  </div>
+  <nav>
+    <button class="nav-btn active" onclick="showView('nomina')">👥 Nómina</button>
+    <button class="nav-btn" onclick="showView('qr')">🔲 QR Alumnos</button>
+    <button class="nav-btn" onclick="showView('scanner')">📷 Escanear</button>
+    <button class="nav-btn" onclick="showView('planilla')">📊 Planilla</button>
+  </nav>
+</header>
+
+<!-- VIEW: NÓMINA -->
+<div class="view active" id="view-nomina">
+  <div class="page-title">👥 Nómina de Alumnos</div>
+  <p class="page-sub">Registrá los alumnos antes de generar sus QR y tomar asistencia</p>
+
+  <div class="grid-2">
+    <div>
+      <div class="card">
+        <div class="card-title"><span class="icon">➕</span> Agregar Alumno</div>
+        <div class="field">
+          <label>Apellido/s</label>
+          <input type="text" id="inp-apellido" placeholder="Ej: García López" onkeydown="if(event.key==='Enter') addStudent()">
+        </div>
+        <div class="field">
+          <label>Nombre/s</label>
+          <input type="text" id="inp-nombre" placeholder="Ej: Martina Belén" onkeydown="if(event.key==='Enter') addStudent()">
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary btn-full" onclick="addStudent()">➕ Agregar Alumno</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1rem">
+        <div class="card-title"><span class="icon">📋</span> Configuración de Clase</div>
+        <div class="field">
+          <label>Nombre de la clase / materia</label>
+          <input type="text" id="inp-clase" placeholder="Ej: 3° A — Matemática" oninput="saveConfig()">
+        </div>
+        <div class="field">
+          <label>Docente</label>
+          <input type="text" id="inp-docente" placeholder="Ej: Prof. Ana Pérez" oninput="saveConfig()">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span class="icon">📚</span> Lista de Alumnos
+        <span style="margin-left:auto;font-family:'DM Mono',monospace;font-size:0.8rem;color:#9ca3af" id="student-count">0 alumnos</span>
+      </div>
+      <div class="student-list" id="student-list">
+        <div class="empty-state">
+          <div class="empty-icon">🎒</div>
+          <p>Aún no hay alumnos registrados.<br>Agregá el primero arriba.</p>
+        </div>
+      </div>
+      <div class="section-divider">acciones</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-secondary btn-sm" onclick="importCSV()">📤 Importar lista</button>
+        <button class="btn btn-danger btn-sm" onclick="clearStudents()">🗑 Limpiar todo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW: QR ALUMNOS -->
+<div class="view" id="view-qr">
+  <div class="page-title">🔲 Códigos QR por Alumno</div>
+  <p class="page-sub">Cada alumno tiene su QR único para registrar asistencia. Hacé clic en uno para ampliarlo.</p>
+
+  <div style="display:flex;gap:10px;margin-bottom:1.5rem;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="generateAllQRs()">🔄 Generar / Actualizar QRs</button>
+    <button class="btn btn-gold" onclick="printQRs()">🖨 Imprimir todos los QR</button>
+  </div>
+
+  <div class="qr-grid" id="qr-grid">
+    <div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-icon">🔲</div>
+      <p>Primero registrá los alumnos en la Nómina<br>y luego presioná "Generar QRs"</p>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW: SCANNER -->
+<div class="view" id="view-scanner">
+  <div class="page-title">📷 Escanear Asistencia</div>
+  <p class="page-sub">Apuntá la cámara al QR del alumno para registrar su presencia</p>
+
+  <div class="date-selector">
+    <span style="font-weight:700;font-size:0.85rem;color:#6b7280;text-transform:uppercase;letter-spacing:0.8px">📅 Fecha:</span>
+    <input type="date" id="scan-date">
+    <button class="btn btn-secondary btn-sm" onclick="setTodayDate()">Hoy</button>
+  </div>
+
+  <div class="scanner-wrapper">
+    <div>
+      <div class="scanner-controls">
+        <button class="btn btn-primary" id="btn-start-scan" onclick="startScanner()">▶ Iniciar Cámara</button>
+        <button class="btn btn-secondary" id="btn-stop-scan" onclick="stopScanner()" style="display:none">⏹ Detener</button>
+      </div>
+      <div id="reader"></div>
+    </div>
+
+    <div>
+      <div class="scan-status idle" id="scan-status">
+        📡 Esperando escaneo...
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">📋</span> Registro del día</div>
+        <div class="scan-log" id="scan-log">
+          <div style="color:#9ca3af;font-size:0.85rem;text-align:center;padding:1rem">
+            Los escaneos aparecerán aquí
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1rem">
+        <div class="card-title"><span class="icon">📊</span> Resumen del día</div>
+        <div class="stat-chips" id="day-stats">
+          <div class="chip chip-teal">✅ Presentes: <strong id="stat-present">0</strong></div>
+          <div class="chip chip-rose">❌ Ausentes: <strong id="stat-absent">0</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW: PLANILLA -->
+<div class="view" id="view-planilla">
+  <div class="page-title">📊 Planilla de Asistencia</div>
+  <p class="page-sub">Registro completo. P = Presente · (vacío) = Ausente/no registrado</p>
+
+  <div style="display:flex;gap:10px;margin-bottom:1rem;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="renderAttendanceTable()">🔄 Actualizar planilla</button>
+    <button class="btn btn-secondary" onclick="exportCSV()">📥 Exportar CSV</button>
+    <button class="btn btn-gold" onclick="window.print()">🖨 Imprimir planilla</button>
+  </div>
+
+  <div class="stat-chips" id="global-stats" style="margin-bottom:1.5rem"></div>
+
+  <div class="table-wrap">
+    <table id="att-table">
+      <thead><tr><th>#</th><th>Apellido y Nombre</th></tr></thead>
+      <tbody id="att-body">
+        <tr><td colspan="20" style="text-align:center;padding:2rem;color:#9ca3af">Aún no hay datos de asistencia</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- MODAL QR INDIVIDUAL -->
+<div class="modal-overlay" id="qr-modal" onclick="closeModal(event)">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1rem">
+      <div>
+        <h3 id="modal-name">Alumno</h3>
+        <p id="modal-id" style="font-family:'DM Mono',monospace;font-size:0.78rem;color:#9ca3af"></p>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="document.getElementById('qr-modal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-qr" id="modal-qr-container"></div>
+    <button class="btn btn-gold btn-full" onclick="downloadQR()">⬇ Descargar QR</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- PRINT AREA -->
+<div class="print-area" id="print-area"></div>
+
+<!-- CONFIRM MODAL -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="confirm-icon" id="confirm-icon">⚠️</div>
+    <div class="confirm-msg" id="confirm-msg">¿Estás seguro?</div>
+    <div class="confirm-sub" id="confirm-sub"></div>
+    <div class="confirm-btns">
+      <button class="btn btn-secondary" onclick="confirmResolve(false)">Cancelar</button>
+      <button class="btn btn-danger" id="confirm-ok-btn" onclick="confirmResolve(true)">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+// CUSTOM CONFIRM MODAL (replaces native confirm())
+// ════════════════════════════════════════
+let confirmCallback = null;
+
+function showConfirm(msg, sub, icon, okLabel, okClass) {
+  document.getElementById('confirm-msg').textContent = msg;
+  document.getElementById('confirm-sub').textContent = sub || '';
+  document.getElementById('confirm-icon').textContent = icon || '⚠️';
+  const okBtn = document.getElementById('confirm-ok-btn');
+  okBtn.textContent = okLabel || 'Eliminar';
+  okBtn.className = 'btn ' + (okClass || 'btn-danger');
+  document.getElementById('confirm-overlay').classList.add('open');
+  return new Promise(resolve => { confirmCallback = resolve; });
+}
+
+function confirmResolve(result) {
+  document.getElementById('confirm-overlay').classList.remove('open');
+  if (confirmCallback) { confirmCallback(result); confirmCallback = null; }
+}
+// ════════════════════════════════════════
+// DATA LAYER
+// ════════════════════════════════════════
+let attendance = {}; // { "studentId": { "YYYY-MM-DD": true } }
+let config = { clase: '', docente: '' };
+let html5Scanner = null;
+let scanCooldown = false;
+let currentModalStudent = null;
+
+function genId() { return 'st_' + Date.now() + '_' + Math.random().toString(36).substr(2,6); }
+
+function save() {
+  try {
+    localStorage.setItem('asistapp_students', JSON.stringify(students));
+    localStorage.setItem('asistapp_attendance', JSON.stringify(attendance));
+    localStorage.setItem('asistapp_config', JSON.stringify(config));
+  } catch(e) {}
+}
+
+function load() {
+  try {
+    students = JSON.parse(localStorage.getItem('asistapp_students') || '[]');
+    attendance = JSON.parse(localStorage.getItem('asistapp_attendance') || '{}');
+    config = JSON.parse(localStorage.getItem('asistapp_config') || '{"clase":"","docente":""}');
+  } catch(e) { students=[]; attendance={}; config={clase:'',docente:''}; }
+}
+
+// ════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'qr') generateAllQRs();
+  if (id === 'planilla') renderAttendanceTable();
+  if (id !== 'scanner') stopScanner();
+}
+
+// ════════════════════════════════════════
+// NÓMINA
+// ════════════════════════════════════════
+function addStudent() {
+  const apellido = document.getElementById('inp-apellido').value.trim();
+  const nombre = document.getElementById('inp-nombre').value.trim();
+  if (!apellido && !nombre) { showToast('⚠ Ingresá apellido y nombre'); return; }
+  const full = [apellido, nombre].filter(Boolean).join(', ');
+  students.push({ id: genId(), apellido, nombre, full });
+  document.getElementById('inp-apellido').value = '';
+  document.getElementById('inp-nombre').value = '';
+  document.getElementById('inp-apellido').focus();
+  save();
+  renderStudentList();
+  showToast('✅ Alumno agregado: ' + full);
+}
+
+async function removeStudent(id) {
+  const s = students.find(st => st.id === id);
+  const name = s ? s.full : 'este alumno';
+  const ok = await showConfirm('¿Eliminar alumno?', name + ' será eliminado junto con sus asistencias.', '🗑️', 'Eliminar', 'btn-danger');
+  if (!ok) return;
+  students = students.filter(st => st.id !== id);
+  delete attendance[id];
+  save();
+  renderStudentList();
+  showToast('🗑 Alumno eliminado');
+}
+
+function renderStudentList() {
+  const list = document.getElementById('student-list');
+  document.getElementById('student-count').textContent = students.length + ' alumnos';
+  if (students.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">🎒</div><p>Aún no hay alumnos registrados.</p></div>';
+    return;
+  }
+  list.innerHTML = students.map((s, i) => `
+    <div class="student-item">
+      <span class="student-num">${String(i+1).padStart(2,'0')}</span>
+      <span class="student-name">${s.apellido ? `<strong>${s.apellido}</strong>, ${s.nombre}` : `<strong>${s.nombre}</strong>`}</span>
+      <div class="student-actions">
+        <button class="btn btn-danger btn-sm" onclick="removeStudent('${s.id}')">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+async function clearStudents() {
+  const ok = await showConfirm('¿Limpiar toda la nómina?', 'Se eliminarán todos los alumnos y sus registros de asistencia. Esta acción no se puede deshacer.', '⚠️', 'Limpiar todo', 'btn-danger');
+  if (!ok) return;
+  students = []; attendance = {};
+  save(); renderStudentList();
+  showToast('🗑 Nómina eliminada');
+}
+
+function saveConfig() {
+  config.clase = document.getElementById('inp-clase').value;
+  config.docente = document.getElementById('inp-docente').value;
+  save();
+}
+
+function importCSV() {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.csv,.txt';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const lines = ev.target.result.split('\n').filter(l => l.trim());
+      let added = 0;
+      lines.forEach(line => {
+        const parts = line.split(',').map(p => p.trim().replace(/"/g,''));
+        if (parts.length >= 2) {
+          students.push({ id: genId(), apellido: parts[0], nombre: parts[1], full: parts[0] + ', ' + parts[1] });
+          added++;
+        } else if (parts[0]) {
+          students.push({ id: genId(), apellido: parts[0], nombre: '', full: parts[0] });
+          added++;
+        }
+      });
+      save(); renderStudentList();
+      showToast(`✅ Importados ${added} alumnos`);
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+// ════════════════════════════════════════
+// QR GENERATION
+// ════════════════════════════════════════
+function generateAllQRs() {
+  const grid = document.getElementById('qr-grid');
+  grid.innerHTML = '';
+  if (students.length === 0) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🔲</div><p>Primero registrá los alumnos en la Nómina</p></div>';
+    return;
+  }
+  students.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'qr-card';
+    card.onclick = () => openModal(s);
+    const qrDiv = document.createElement('div');
+    qrDiv.className = 'qr-container';
+    qrDiv.id = 'qr_' + s.id;
+    card.innerHTML = `<div class="qr-container" id="qr_${s.id}"></div>
+      <div class="qr-name">${s.apellido ? s.apellido + '<br><span style="color:#6b7280;font-weight:600">' + s.nombre + '</span>' : s.nombre}</div>
+      <div class="qr-id">ID: ${s.id.slice(-6).toUpperCase()}</div>`;
+    grid.appendChild(card);
+    setTimeout(() => {
+      new QRCode(document.getElementById('qr_' + s.id), {
+        text: JSON.stringify({ id: s.id, name: s.full, app: 'asistapp' }),
+        width: 130, height: 130,
+        colorDark: '#1a1a2e', colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }, i * 30);
+  });
+}
+
+function openModal(student) {
+  currentModalStudent = student;
+  document.getElementById('modal-name').textContent = student.full;
+  document.getElementById('modal-id').textContent = 'ID: ' + student.id.slice(-8).toUpperCase();
+  const container = document.getElementById('modal-qr-container');
+  container.innerHTML = '';
+  new QRCode(container, {
+    text: JSON.stringify({ id: student.id, name: student.full, app: 'asistapp' }),
+    width: 200, height: 200,
+    colorDark: '#1a1a2e', colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.H
+  });
+  document.getElementById('qr-modal').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target.id === 'qr-modal') document.getElementById('qr-modal').classList.remove('open');
+}
+
+function downloadQR() {
+  if (!currentModalStudent) return;
+  const canvas = document.querySelector('#modal-qr-container canvas');
+  if (!canvas) { showToast('⚠ Esperá que genere el QR'); return; }
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = 'QR_' + currentModalStudent.full.replace(/[^a-z0-9]/gi,'_') + '.png';
+  a.click();
+}
+
+function printQRs() {
+  if (students.length === 0) { showToast('⚠ No hay alumnos registrados'); return; }
+  const printArea = document.getElementById('print-area');
+  printArea.innerHTML = '<div class="print-qr-grid" id="print-grid"></div>';
+  const grid = document.getElementById('print-grid');
+  students.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'print-qr-item';
+    const qd = document.createElement('div');
+    qd.id = 'pqr_' + s.id;
+    div.appendChild(qd);
+    const p = document.createElement('p');
+    p.textContent = s.full;
+    div.appendChild(p);
+    grid.appendChild(div);
+    setTimeout(() => {
+      new QRCode(qd, {
+        text: JSON.stringify({ id: s.id, name: s.full, app: 'asistapp' }),
+        width: 120, height: 120, colorDark: '#000', colorLight: '#fff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }, i * 20);
+  });
+  setTimeout(() => window.print(), students.length * 25 + 500);
+}
+
+// ════════════════════════════════════════
+// SCANNER
+// ════════════════════════════════════════
+function setTodayDate() {
+  const today = new Date();
+  const y = today.getFullYear();
+  const m = String(today.getMonth()+1).padStart(2,'0');
+  const d = String(today.getDate()).padStart(2,'0');
+  document.getElementById('scan-date').value = `${y}-${m}-${d}`;
+}
+
+function startScanner() {
+  const date = document.getElementById('scan-date').value;
+  if (!date) { showToast('⚠ Seleccioná una fecha primero'); return; }
+  if (students.length === 0) { showToast('⚠ No hay alumnos registrados'); return; }
+  document.getElementById('btn-start-scan').style.display = 'none';
+  document.getElementById('btn-stop-scan').style.display = 'inline-flex';
+  html5Scanner = new Html5Qrcode('reader');
+  html5Scanner.start(
+    { facingMode: 'environment' },
+    { fps: 10, qrbox: { width: 250, height: 250 } },
+    onScanSuccess, onScanError
+  ).catch(err => {
+    showToast('⚠ No se pudo acceder a la cámara');
+    document.getElementById('btn-start-scan').style.display = 'inline-flex';
+    document.getElementById('btn-stop-scan').style.display = 'none';
+  });
+}
+
+function stopScanner() {
+  if (html5Scanner && html5Scanner.isScanning) {
+    html5Scanner.stop().catch(()=>{});
+    html5Scanner = null;
+  }
+  document.getElementById('btn-start-scan').style.display = 'inline-flex';
+  document.getElementById('btn-stop-scan').style.display = 'none';
+}
+
+function onScanSuccess(decodedText) {
+  if (scanCooldown) return;
+  let data;
+  try { data = JSON.parse(decodedText); } catch(e) {
+    setStatus('error', '❌ QR inválido — no es un código AsistApp');
+    return;
+  }
+  if (!data.id || data.app !== 'asistapp') {
+    setStatus('error', '❌ QR no reconocido');
+    return;
+  }
+  const student = students.find(s => s.id === data.id);
+  if (!student) {
+    setStatus('error', '❌ Alumno no encontrado en esta nómina');
+    return;
+  }
+  const date = document.getElementById('scan-date').value;
+  if (!attendance[student.id]) attendance[student.id] = {};
+  if (attendance[student.id][date]) {
+    setStatus('error', `⚠ ${student.full} — ya fue registrado hoy`);
+    addLogEntry(student, 'dup');
+    triggerCooldown();
+    return;
+  }
+  attendance[student.id][date] = true;
+  save();
+  setStatus('success', `✅ PRESENTE — ${student.full}`);
+  addLogEntry(student, 'ok');
+  updateDayStats(date);
+  triggerCooldown();
+}
+
+function onScanError() {}
+
+function setStatus(type, msg) {
+  const el = document.getElementById('scan-status');
+  el.className = 'scan-status ' + type;
+  el.textContent = msg;
+  if (type !== 'idle') setTimeout(() => { el.className = 'scan-status idle'; el.textContent = '📡 Esperando escaneo...'; }, 3000);
+}
+
+function addLogEntry(student, type) {
+  const log = document.getElementById('scan-log');
+  const existing = log.querySelector('[data-placeholder]');
+  if (existing) existing.remove();
+  const now = new Date();
+  const time = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  const div = document.createElement('div');
+  div.className = 'log-entry ' + type;
+  div.innerHTML = `<span class="log-icon">${type==='ok'?'✅':'⚠'}</span>
+    <span class="log-time">${time}</span>
+    <span>${student.full}</span>`;
+  log.insertBefore(div, log.firstChild);
+}
+
+function updateDayStats(date) {
+  const present = students.filter(s => attendance[s.id] && attendance[s.id][date]).length;
+  const absent = students.length - present;
+  document.getElementById('stat-present').textContent = present;
+  document.getElementById('stat-absent').textContent = absent;
+}
+
+function triggerCooldown() {
+  scanCooldown = true;
+  setTimeout(() => { scanCooldown = false; }, 1500);
+}
+
+// ════════════════════════════════════════
+// PLANILLA
+// ════════════════════════════════════════
+function getAllDates() {
+  const datesSet = new Set();
+  Object.values(attendance).forEach(rec => Object.keys(rec).forEach(d => datesSet.add(d)));
+  return Array.from(datesSet).sort();
+}
+
+function formatDate(d) {
+  const [y,m,day] = d.split('-');
+  return `${day}/${m}`;
+}
+
+function renderAttendanceTable() {
+  const dates = getAllDates();
+  const thead = document.querySelector('#att-table thead tr');
+  const tbody = document.getElementById('att-body');
+
+  // Build header
+  thead.innerHTML = '<th>#</th><th>Apellido y Nombre</th>';
+  dates.forEach(d => {
+    const th = document.createElement('th');
+    th.className = 'date-col';
+    th.textContent = formatDate(d);
+    th.title = d;
+    thead.appendChild(th);
+  });
+  if (dates.length > 0) {
+    const thPct = document.createElement('th');
+    thPct.textContent = '%';
+    thPct.className = 'date-col';
+    thead.appendChild(thPct);
+  }
+
+  if (students.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="20" style="text-align:center;padding:2rem;color:#9ca3af">No hay alumnos registrados</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = students.map((s, i) => {
+    const cells = dates.map(d => {
+      const present = attendance[s.id] && attendance[s.id][d];
+      return `<td class="att-cell">${present ? '<span class="badge-p">P</span>' : '<span class="badge-empty"></span>'}</td>`;
+    }).join('');
+    const presentes = dates.filter(d => attendance[s.id] && attendance[s.id][d]).length;
+    const pct = dates.length > 0 ? Math.round(presentes/dates.length*100) : '-';
+    const pctColor = typeof pct === 'number' ? (pct>=75?'#27ae60':pct>=50?'#e67e22':'#e74c3c') : '#9ca3af';
+    const pctCell = dates.length > 0 ? `<td class="att-cell" style="font-weight:800;color:${pctColor}">${pct}%</td>` : '';
+    return `<tr>
+      <td class="num-cell">${String(i+1).padStart(2,'0')}</td>
+      <td class="name-cell">${s.apellido ? `${s.apellido}, ${s.nombre}` : s.nombre}</td>
+      ${cells}${pctCell}
+    </tr>`;
+  }).join('');
+
+  // Global stats
+  const totalClasses = dates.length;
+  const totalPresences = Object.values(attendance).reduce((acc, rec) => acc + Object.values(rec).filter(Boolean).length, 0);
+  const totalPossible = students.length * totalClasses;
+  const globalPct = totalPossible > 0 ? Math.round(totalPresences/totalPossible*100) : 0;
+  document.getElementById('global-stats').innerHTML = `
+    <div class="chip chip-teal">📅 Clases registradas: <strong>${totalClasses}</strong></div>
+    <div class="chip chip-teal">👥 Alumnos: <strong>${students.length}</strong></div>
+    <div class="chip chip-gold">📊 Asistencia global: <strong>${globalPct}%</strong></div>`;
+}
+
+function exportCSV() {
+  const dates = getAllDates();
+  const header = ['#', 'Apellido', 'Nombre', ...dates.map(formatDate), 'Porcentaje'].join(',');
+  const rows = students.map((s, i) => {
+    const cells = dates.map(d => attendance[s.id] && attendance[s.id][d] ? 'P' : '');
+    const presentes = dates.filter(d => attendance[s.id] && attendance[s.id][d]).length;
+    const pct = dates.length > 0 ? Math.round(presentes/dates.length*100)+'%' : '';
+    return [i+1, s.apellido, s.nombre, ...cells, pct].join(',');
+  });
+  const csv = [header, ...rows].join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'asistencia_' + (config.clase||'clase').replace(/[^a-z0-9]/gi,'_') + '.csv';
+  a.click();
+}
+
+// ════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 3000);
+}
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+load();
+renderStudentList();
+setTodayDate();
+if (config.clase) document.getElementById('inp-clase').value = config.clase;
+if (config.docente) document.getElementById('inp-docente').value = config.docente;
+</script>
+</body>
+</html>
